@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOLD MARKET | Telegram Shop</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            color: #fff;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* Навигация */
+        .navbar {
+            background: rgba(0,0,0,0.95);
+            border-radius: 20px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,215,0,0.3);
+            box-shadow: 0 0 30px rgba(255,215,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+        .nav-btn {
+            padding: 10px 22px;
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { border-color: #ffd700; transform: translateY(-2px); }
+        .nav-btn.primary {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #0a0a0a;
+            border: none;
+            font-weight: bold;
+        }
+        .nav-btn.balance {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #0a0a0a;
+            font-weight: bold;
+        }
+        
+        /* Карточки */
+        .card {
+            background: rgba(0,0,0,0.85);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,215,0,0.2);
+            transition: 0.3s;
+        }
+        .card:hover { border-color: rgba(255,215,0,0.5); }
+        .card h2, .card h3 { color: #ffd700; margin-bottom: 20px; }
+        
+        .balance-card {
+            background: linear-gradient(135deg, rgba(0,0,0,0.9), rgba(255,215,0,0.05));
+            border: 2px solid rgba(255,215,0,0.5);
+            text-align: center;
+        }
+        .balance-amount {
+            font-size: 56px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 20px; }
+        .product-card {
+            background: rgba(10,10,10,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,215,0,0.2);
+            transition: 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); border-color: #ffd700; }
+        .product-title { font-size: 18px; font-weight: bold; color: #ffd700; }
+        .product-price { font-size: 28px; color: #ffd700; margin: 12px 0; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #ffd700; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 12px;
+            color: #fff;
+        }
+        .form-group input:focus { outline: none; border-color: #ffd700; }
+        
+        button {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #0a0a0a;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,215,0,0.4); }
+        button.secondary { background: rgba(255,255,255,0.1); color: #ffd700; border: 1px solid rgba(255,215,0,0.3); }
+        button.danger { background: linear-gradient(135deg, #ff4444, #cc0000); color: white; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #0a0a0a;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #ffd700;
+            text-align: center;
+        }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,215,0,0.2); }
+        th { color: #ffd700; }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 2000;
+            animation: slideIn 0.3s;
+        }
+        .notification.success { background: #10b981; }
+        .notification.error { background: #ef4444; }
+        .notification.warning { background: #ffb347; color: #0a0a0a; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <div class="logo">✨ GOLD MARKET ✨</div>
+            <div class="nav-links">
+                <button class="nav-btn" onclick="showPage('market')">🏪 Рынок</button>
+                <button class="nav-btn" onclick="showPage('accounts')">📱 Аккаунты</button>
+                <button class="nav-btn" onclick="showPage('profile')">👤 Профиль</button>
+                <button class="nav-btn balance" onclick="showPage('balance')">💰 Баланс: <span id="nav-balance">0</span> ₽</button>
+                <button class="nav-btn primary" onclick="showAdmin()">👑 Админ</button>
+            </div>
+        </div>
+
+        <!-- Рынок -->
+        <div id="market-page" class="page">
+            <div class="card"><h2>🏪 Рынок предложений</h2><div id="market-grid" class="grid"></div></div>
+        </div>
+
+        <!-- Аккаунты -->
+        <div id="accounts-page" class="page" style="display:none">
+            <div class="card">
+                <h2>📱 Telegram аккаунты</h2>
+                <div class="form-group">
+                    <label>🌍 Страна</label>
+                    <select id="country-select" onchange="loadAccounts()">
+                        <option value="all">Все страны</option>
+                        <option value="+7">🇷🇺 Россия (+7)</option>
+                        <option value="+1">🇺🇸 США (+1)</option>
+                        <option value="+880">🇧🇩 Бангладеш (+880)</option>
+                    </select>
+                </div>
+                <div id="accounts-list" class="grid"></div>
+            </div>
+        </div>
+
+        <!-- Профиль -->
+        <div id="profile-page" class="page" style="display:none">
+            <div class="card">
+                <h2>👤 Мой профиль</h2>
+                <div style="background:rgba(255,215,0,0.1); padding:15px; border-radius:12px; margin-bottom:20px">
+                    🔑 ID: <strong id="user-id"></strong>
+                    <button onclick="copyId()" style="margin-left:10px; padding:5px 12px">📋</button>
+                </div>
+                <div class="form-group">
+                    <label>💳 Номер карты</label>
+                    <input type="text" id="user-card" placeholder="0000 0000 0000 0000">
+                    <button onclick="updateCard()" style="margin-top:10px">Сохранить</button>
+                </div>
+                <h3>📊 Мои покупки</h3>
+                <table id="user-purchases"><thead><tr><th>Товар</th><th>Сумма</th><th>Дата</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <!-- Баланс -->
+        <div id="balance-page" class="page" style="display:none">
+            <div class="card balance-card">
+                <h2>💰 БАЛАНС</h2>
+                <div class="balance-amount" id="balance-amount">0 ₽</div>
+                <p>Мин. пополнение: 60 ₽</p>
+            </div>
+            <div class="card">
+                <h3>💸 Пополнить</h3>
+                <div class="form-group"><label>Сумма (₽)</label><input type="number" id="deposit-amount" min="60" step="10"></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px">
+                    <button onclick="quickDeposit(100)">100₽</button>
+                    <button onclick="quickDeposit(500)">500₽</button>
+                    <button onclick="quickDeposit(1000)">1000₽</button>
+                    <button onclick="quickDeposit(5000)">5000₽</button>
+                </div>
+                <button onclick="createDeposit()" style="width:100%">📤 Создать заявку</button>
+            </div>
+            <div class="card">
+                <h3>📜 История</h3>
+                <table id="history-table"><thead><tr><th>Дата</th><th>Тип</th><th>Сумма</th><th>Статус</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <!-- Модалка кода -->
+        <div id="code-modal" class="modal">
+            <div class="modal-content">
+                <h2 style="color:#ffd700">🔑 Код входа</h2>
+                <p id="code-display" style="font-size:32px; margin:20px 0">---</p>
+                <p id="code-phone" style="color:#888"></p>
+                <p id="code-timer" style="color:#ffb347; margin:10px 0"></p>
+                <button id="request-code-btn" onclick="requestCode()" style="margin:10px">🔄 Запросить код</button>
+                <button onclick="closeCodeModal()" class="secondary">Закрыть</button>
+            </div>
+        </div>
+
+        <!-- Админ модалка -->
+        <div id="admin-modal" class="modal">
+            <div class="modal-content">
+                <h2 style="color:#ffd700">👑 Админ панель</h2>
+                <div id="admin-login">
+                    <div class="form-group"><label>Пароль</label><input type="password" id="admin-pass"></div>
+                    <button onclick="adminLogin()">Войти</button>
+                </div>
+                <div id="admin-panel" style="display:none">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px">
+                        <button onclick="loadAdminDeposits()">💰 Заявки</button>
+                        <button onclick="loadAdminAccounts()">📱 Аккаунты</button>
+                        <button onclick="loadAdminUsers()">👥 Пользователи</button>
+                        <button onclick="loadAdminStats()">📊 Статистика</button>
+                        <button onclick="showAdminSettings()">⚙️ Настройки</button>
+                    </div>
+                    <div id="admin-content"></div>
+                    <div id="admin-settings" style="display:none; margin-top:20px">
+                        <h4>💳 Реквизиты карты</h4>
+                        <div class="form-group"><label>Номер карты</label><input type="text" id="admin-card"></div>
+                        <div class="form-group"><label>Владелец</label><input type="text" id="admin-holder"></div>
+                        <button onclick="saveCardSettings()">Сохранить</button>
+                        <h4 style="margin-top:20px">✨ Добавить аккаунт</h4>
+                        <div class="form-group"><label>📱 Номер телефона</label><input type="text" id="admin-phone" placeholder="+7XXXXXXXXXX"></div>
+                        <div class="form-group"><label>🌍 Страна</label>
+                            <select id="admin-country"><option value="+7">🇷🇺 Россия (+7)</option><option value="+1">🇺🇸 США (+1)</option><option value="+880">🇧🇩 Бангладеш (+880)</option></select>
+                        </div>
+                        <div class="form-group"><label>💰 Цена (₽)</label><input type="number" id="admin-price"></div>
+                        <button onclick="addAccount()">➕ Добавить</button>
+                    </div>
+                </div>
+                <button onclick="closeAdmin()" style="margin-top:20px; background:#333">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============== КОНФИГ ==============
+        let currentUser = null;
+        let currentAccount = null;
+        let codeRequestCount = 0;
+        let codeRequestTimer = null;
+        const BOT_TOKEN = "8501847912:AAHK8EvMYWs6O4NQGncsrQXISVyXtP9TKLk";
+        const ADMIN_CHAT_ID = "123456789"; // ЗАМЕНИ НА СВОЙ ID
+        const API_URL = "http://localhost:5000"; // API бота
+
+        // ============== ИНИТ ==============
+        document.addEventListener('DOMContentLoaded', () => {
+            initUser();
+            loadMarket();
+            loadAccounts();
+            showPage('market');
+        });
+
+        function initUser() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'U' + Math.random().toString(36).substr(2, 8).toUpperCase();
+                localStorage.setItem('userId', userId);
+            }
+            let data = localStorage.getItem(`user_${userId}`);
+            if (!data) {
+                data = { id: userId, balance: 0, card: '', purchases: [], transactions: [] };
+                localStorage.setItem(`user_${userId}`, JSON.stringify(data));
+            }
+            currentUser = JSON.parse(data);
+            document.getElementById('user-id').innerText = currentUser.id;
+            document.getElementById('user-card').value = currentUser.card || '';
+            document.getElementById('nav-balance').innerText = currentUser.balance;
+            document.getElementById('balance-amount').innerText = currentUser.balance + ' ₽';
+        }
+
+        function saveUser() {
+            localStorage.setItem(`user_${currentUser.id}`, JSON.stringify(currentUser));
+            document.getElementById('nav-balance').innerText = currentUser.balance;
+            document.getElementById('balance-amount').innerText = currentUser.balance + ' ₽';
+        }
+
+        function updateCard() {
+            currentUser.card = document.getElementById('user-card').value;
+            saveUser();
+            showNotif('Карта сохранена', 'success');
+        }
+
+        function copyId() {
+            navigator.clipboard.writeText(currentUser.id);
+            showNotif('ID скопирован', 'success');
+        }
+
+        // ============== АККАУНТЫ (ФИЗАКИ) ==============
+        function loadAccounts() {
+            let country = document.getElementById('country-select').value;
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            let list = document.getElementById('accounts-list');
+            list.innerHTML = '';
+            
+            let filtered = country === 'all' ? accounts : accounts.filter(a => a.country === country && !a.sold);
+            filtered = filtered.filter(a => !a.sold);
+            
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#ffd700">✨ Нет доступных аккаунтов ✨</p>';
+                return;
+            }
+            
+            filtered.forEach(acc => {
+                let masked = acc.phone.slice(0,5) + '****' + acc.phone.slice(-2);
+                list.innerHTML += `
+                    <div class="product-card">
+                        <div class="product-title">📱 ${masked}</div>
+                        <div class="product-price">${acc.price} ₽</div>
+                        <button onclick="buyAccount(${acc.id})">✨ КУПИТЬ ✨</button>
+                    </div>
+                `;
+            });
+        }
+
+        function buyAccount(accountId) {
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            let account = accounts.find(a => a.id == accountId);
+            if (!account || account.sold) {
+                showNotif('Аккаунт уже продан', 'error');
+                return;
+            }
+            
+            if (currentUser.balance >= account.price) {
+                // Списание баланса
+                currentUser.balance -= account.price;
+                
+                // Отмечаем аккаунт как проданный
+                account.sold = true;
+                account.buyerId = currentUser.id;
+                account.purchasedAt = new Date().toISOString();
+                localStorage.setItem('accounts', JSON.stringify(accounts));
+                
+                // История
+                currentUser.purchases.unshift({
+                    id: Date.now(),
+                    item: `Аккаунт ${account.phone.slice(0,5)}****`,
+                    price: account.price,
+                    date: new Date().toISOString()
+                });
+                currentUser.transactions.unshift({
+                    id: Date.now(),
+                    type: 'purchase',
+                    amount: account.price,
+                    status: 'completed',
+                    date: new Date().toISOString(),
+                    description: `Покупка аккаунта`
+                });
+                saveUser();
+                
+                showNotif(`✅ Аккаунт куплен!`, 'success');
+                loadAccounts();
+                showBalanceHistory();
+                
+                // Уведомление админу
+                sendBotNotification(`✅ ПОКУПКА АККАУНТА\n👤 ${currentUser.id}\n📱 ${account.phone}\n💰 ${account.price}₽`);
+                
+                // Показываем модалку с запросом кода
+                showCodeModal(account);
+            } else {
+                let need = account.price - currentUser.balance;
+                if (confirm(`Не хватает ${need}₽. Пополнить баланс?`)) {
+                    showPage('balance');
+                    document.getElementById('deposit-amount').value = need;
+                }
+            }
+        }
+
+        // ============== ВЫДАЧА КОДА (5 запросов в минуту) ==============
+        function showCodeModal(account) {
+            currentAccount = account;
+            codeRequestCount = 0;
+            if (codeRequestTimer) clearInterval(codeRequestTimer);
+            
+            document.getElementById('code-display').innerText = '---';
+            document.getElementById('code-phone').innerText = `📱 Номер: ${account.phone}`;
+            document.getElementById('code-timer').innerText = 'Нажмите "Запросить код"';
+            document.getElementById('code-modal').style.display = 'flex';
+        }
+
+        async function requestCode() {
+            if (!currentAccount) return;
+            
+            // Проверка лимита (5 в минуту)
+            let now = Date.now();
+            let lastReset = localStorage.getItem(`code_reset_${currentUser.id}_${currentAccount.id}`) || 0;
+            let requestCount = parseInt(localStorage.getItem(`code_count_${currentUser.id}_${currentAccount.id}`) || 0);
+            
+            if (now - lastReset > 60000) {
+                // Сброс после минуты
+                localStorage.setItem(`code_reset_${currentUser.id}_${currentAccount.id}`, now);
+                localStorage.setItem(`code_count_${currentUser.id}_${currentAccount.id}`, 0);
+                requestCount = 0;
+            }
+            
+            if (requestCount >= 5) {
+                let waitTime = 60 - Math.floor((now - lastReset) / 1000);
+                showNotif(`⏰ Лимит 5 запросов в минуту. Подождите ${waitTime} сек`, 'error');
+                return;
+            }
+            
+            // Увеличиваем счётчик
+            localStorage.setItem(`code_count_${currentUser.id}_${currentAccount.id}`, requestCount + 1);
+            
+            // Отправляем запрос на получение кода
+            document.getElementById('code-display').innerText = '⏳ Запрос...';
+            document.getElementById('code-timer').innerText = `Осталось запросов: ${4 - requestCount}`;
+            
+            // Имитация получения кода от бота (в реальности здесь запрос к API)
+            // Бот мониторит сообщения и сохраняет коды в localStorage
+            let codes = JSON.parse(localStorage.getItem('codes') || '[]');
+            let lastCode = codes.find(c => c.phone === currentAccount.phone);
+            
+            if (lastCode) {
+                document.getElementById('code-display').innerText = lastCode.code;
+                document.getElementById('code-timer').innerHTML = `✅ Код получен!<br>Ещё запросов: ${4 - requestCount}`;
+                showNotif(`🔑 Код: ${lastCode.code}`, 'success');
+                
+                // Уведомление админу
+                sendBotNotification(`🔑 ЗАПРОС КОДА\n👤 ${currentUser.id}\n📱 ${currentAccount.phone}\n🔢 Код: ${lastCode.code}`);
+            } else {
+                document.getElementById('code-display').innerText = '❌ Нет кода';
+                document.getElementById('code-timer').innerHTML = `Код не найден.<br>Повторите через 10 сек`;
+                showNotif('Код не найден. Попробуйте позже', 'warning');
+                
+                // Автоматический повтор через 10 секунд
+                setTimeout(() => {
+                    if (document.getElementById('code-modal').style.display === 'flex') {
+                        requestCode();
+                    }
+                }, 10000);
+            }
+        }
+
+        function closeCodeModal() {
+            document.getElementById('code-modal').style.display = 'none';
+            currentAccount = null;
+        }
+
+        // ============== РЫНОК ==============
+        function loadMarket() {
+            let offers = JSON.parse(localStorage.getItem('market') || '[]');
+            let grid = document.getElementById('market-grid');
+            grid.innerHTML = '';
+            offers.filter(o => o.active).forEach(o => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div class="product-title">${o.title}</div>
+                        <div>${o.desc || ''}</div>
+                        <div class="product-price">${o.price} ₽</div>
+                        <div style="font-size:12px; color:#888">Продавец: ${o.sellerId}</div>
+                        <button onclick="buyOffer('${o.id}')" style="margin-top:10px">Купить</button>
+                    </div>
+                `;
+            });
+            if (offers.filter(o => o.active).length === 0) grid.innerHTML = '<p style="text-align:center">✨ Нет предложений ✨</p>';
+        }
+
+        function buyOffer(offerId) {
+            let offers = JSON.parse(localStorage.getItem('market') || '[]');
+            let offer = offers.find(o => o.id == offerId);
+            if (!offer) return;
+            
+            if (currentUser.balance >= offer.price) {
+                currentUser.balance -= offer.price;
+                currentUser.purchases.unshift({
+                    id: Date.now(),
+                    item: offer.title,
+                    price: offer.price,
+                    date: new Date().toISOString()
+                });
+                currentUser.transactions.unshift({
+                    id: Date.now(),
+                    type: 'purchase',
+                    amount: offer.price,
+                    status: 'completed',
+                    date: new Date().toISOString(),
+                    description: offer.title
+                });
+                saveUser();
+                showNotif(`✅ Товар "${offer.title}" куплен!`, 'success');
+                loadMarket();
+                showBalanceHistory();
+                sendBotNotification(`🛒 ПОКУПКА\n👤 ${currentUser.id}\n📦 ${offer.title}\n💰 ${offer.price}₽`);
+            } else {
+                let need = offer.price - currentUser.balance;
+                if (confirm(`Не хватает ${need}₽. Пополнить баланс?`)) {
+                    showPage('balance');
+                    document.getElementById('deposit-amount').value = need;
+                }
+            }
+        }
+
+        function createOffer() {
+            let title = prompt('Название товара:');
+            if (!title) return;
+            let desc = prompt('Описание:');
+            let price = parseInt(prompt('Цена (₽):'));
+            if (!price) return;
+            
+            let offers = JSON.parse(localStorage.getItem('market') || '[]');
+            offers.push({
+                id: Date.now().toString(),
+                sellerId: currentUser.id,
+                title, desc, price,
+                active: true,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('market', JSON.stringify(offers));
+            showNotif('Предложение опубликовано', 'success');
+            showPage('market');
+            loadMarket();
+        }
+
+        // ============== БАЛАНС ==============
+        function quickDeposit(amount) { document.getElementById('deposit-amount').value = amount; }
+
+        async function createDeposit() {
+            let amount = parseInt(document.getElementById('deposit-amount').value);
+            if (!amount || amount < 60) { showNotif('Минимум 60 ₽', 'error'); return; }
+            
+            let depositId = Date.now().toString();
+            let deposit = { id: depositId, userId: currentUser.id, amount, status: 'pending', date: new Date().toISOString() };
+            let deposits = JSON.parse(localStorage.getItem('pending_deposits') || '[]');
+            deposits.push(deposit);
+            localStorage.setItem('pending_deposits', JSON.stringify(deposits));
+            
+            currentUser.transactions.unshift({
+                id: depositId, type: 'deposit', amount, status: 'pending',
+                date: new Date().toISOString(), description: `Заявка на ${amount} ₽`
+            });
+            saveUser();
+            
+            await sendBotNotification(`💰 НОВАЯ ЗАЯВКА\nID: ${depositId}\n👤 ${currentUser.id}\n💵 ${amount} ₽`);
+            showNotif(`✅ Заявка на ${amount} ₽ отправлена!`, 'success');
+            document.getElementById('deposit-amount').value = '';
+            showBalanceHistory();
+        }
+
+        async function sendBotNotification(message) {
+            try {
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: ADMIN_CHAT_ID, text: message })
+                });
+            } catch(e) { console.log(e); }
+        }
+
+        function showBalanceHistory() {
+            let tbody = document.querySelector('#history-table tbody');
+            tbody.innerHTML = '';
+            (currentUser.transactions || []).reverse().forEach(t => {
+                let statusText = t.status === 'completed' ? '✅ Выполнено' : (t.status === 'pending' ? '⏳ Ожидает' : '❌ Отменено');
+                tbody.innerHTML += `<tr><td>${new Date(t.date).toLocaleString()}</td><td>${t.type === 'deposit' ? '💰 Пополнение' : '🛒 Покупка'}</td><td style="color:#ffd700">${t.type === 'deposit' ? '+' : '-'}${t.amount}₽</td><td>${statusText}</td></tr>`;
+            });
+            if ((currentUser.transactions || []).length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">Нет операций</td></tr>';
+            
+            let purchasesTbody = document.querySelector('#user-purchases tbody');
+            if (purchasesTbody) {
+                purchasesTbody.innerHTML = '';
+                (currentUser.purchases || []).forEach(p => {
+                    purchasesTbody.innerHTML += `<tr><td>${p.item}</td><td>${p.price}₽</td><td>${new Date(p.date).toLocaleDateString()}</td></tr>`;
+                });
+            }
+        }
+
+        // ============== АДМИНКА ==============
+        function showAdmin() { document.getElementById('admin-modal').style.display = 'flex'; }
+        function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; document.getElementById('admin-login').style.display = 'block'; document.getElementById('admin-panel').style.display = 'none'; document.getElementById('admin-settings').style.display = 'none'; }
+
+        function adminLogin() {
+            let pass = document.getElementById('admin-pass').value;
+            if (pass === '42304230aA') {
+                document.getElementById('admin-login').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                showNotif('Вход выполнен', 'success');
+                loadAdminDeposits();
+            } else { showNotif('Неверный пароль', 'error'); }
+        }
+
+        function loadAdminDeposits() {
+            let deposits = JSON.parse(localStorage.getItem('pending_deposits') || '[]');
+            let content = document.getElementById('admin-content');
+            content.innerHTML = '<h3>💰 Заявки</h3>';
+            if (deposits.length === 0) { content.innerHTML += '<p>✨ Нет заявок ✨</p>'; return; }
+            deposits.forEach(d => {
+                content.innerHTML += `<div style="background:rgba(255,215,0,0.1); padding:15px; margin-bottom:10px; border-radius:12px">
+                    <p><strong>ID:</strong> ${d.id}</p>
+                    <p><strong>Пользователь:</strong> ${d.userId}</p>
+                    <p><strong>Сумма:</strong> ${d.amount} ₽</p>
+                    <p><strong>Дата:</strong> ${new Date(d.date).toLocaleString()}</p>
+                    <button onclick="approveDeposit('${d.id}', ${d.amount}, '${d.userId}')" style="background:#10b981; margin-right:10px">✅ Подтвердить</button>
+                    <button onclick="rejectDeposit('${d.id}', '${d.userId}')" style="background:#ef4444">❌ Отклонить</button>
+                </div>`;
+            });
+        }
+
+        function approveDeposit(depositId, amount, userId) {
+            let deposits = JSON.parse(localStorage.getItem('pending_deposits') || '[]');
+            deposits = deposits.filter(d => d.id !== depositId);
+            localStorage.setItem('pending_deposits', JSON.stringify(deposits));
+            
+            let user = JSON.parse(localStorage.getItem(`user_${userId}`));
+            if (user) {
+                user.balance += amount;
+                let trans = user.transactions?.find(t => t.id == depositId);
+                if (trans) trans.status = 'completed';
+                localStorage.setItem(`user_${userId}`, JSON.stringify(user));
+                if (currentUser.id === userId) { currentUser = user; saveUser(); showBalanceHistory(); }
+            }
+            sendBotNotification(`✅ ЗАЯВКА ОДОБРЕНА\n👤 ${userId}\n💰 +${amount}₽`);
+            showNotif('Заявка одобрена', 'success');
+            loadAdminDeposits();
+        }
+
+        function rejectDeposit(depositId, userId) {
+            let deposits = JSON.parse(localStorage.getItem('pending_deposits') || '[]');
+            deposits = deposits.filter(d => d.id !== depositId);
+            localStorage.setItem('pending_deposits', JSON.stringify(deposits));
+            sendBotNotification(`❌ ЗАЯВКА ОТКЛОНЕНА\n👤 ${userId}`);
+            showNotif('Заявка отклонена', 'error');
+            loadAdminDeposits();
+        }
+
+        function loadAdminAccounts() {
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            let content = document.getElementById('admin-content');
+            content.innerHTML = '<h3>📱 Аккаунты</h3>';
+            if (accounts.length === 0) { content.innerHTML += '<p>✨ Нет аккаунтов ✨</p>'; return; }
+            content.innerHTML += `<table><thead><tr><th>Телефон</th><th>Цена</th><th>Статус</th><th></th></tr></thead><tbody>${accounts.map(a => `<tr><td>${a.phone}</td><td>${a.price}₽</td><td>${a.sold ? '✅ Продано' : '✨ Доступен'}</td><td><button onclick="deleteAccount(${a.id})" style="background:#ef4444; padding:5px 10px">Удалить</button></td></tr>`).join('')}</tbody> </table>`;
+        }
+
+        function deleteAccount(accountId) {
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            accounts = accounts.filter(a => a.id !== accountId);
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+            showNotif('Аккаунт удален', 'success');
+            loadAdminAccounts();
+            loadAccounts();
+        }
+
+        function addAccount() {
+            let phone = document.getElementById('admin-phone').value;
+            let country = document.getElementById('admin-country').value;
+            let price = parseInt(document.getElementById('admin-price').value);
+            if (!phone || !price) { showNotif('Заполните все поля', 'error'); return; }
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            accounts.push({ id: Date.now(), phone, country, price, sold: false, buyerId: null });
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+            showNotif('Аккаунт добавлен', 'success');
+            document.getElementById('admin-phone').value = '';
+            document.getElementById('admin-price').value = '';
+            loadAdminAccounts();
+            loadAccounts();
+        }
+
+        function loadAdminUsers() {
+            let users = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+                if (key.startsWith('user_')) users.push(JSON.parse(localStorage.getItem(key)));
+            }
+            document.getElementById('admin-content').innerHTML = `
+                <h3>👥 Пользователи</h3><table><thead><tr><th>ID</th><th>Баланс</th><th>Действия</th></tr></thead>
+                <tbody>${users.map(u => `<tr><td>${u.id}</td><td>${u.balance}₽</td><td><button onclick="banUser('${u.id}')" style="background:#ef4444; padding:5px 10px">🚫 Бан</button></td></tr>`).join('')}</tbody>
+            </table>`;
+        }
+
+        function banUser(userId) {
+            let user = JSON.parse(localStorage.getItem(`user_${userId}`));
+            if (user) {
+                user.banned = user.banned ? 0 : 1;
+                localStorage.setItem(`user_${userId}`, JSON.stringify(user));
+                showNotif(`Пользователь ${user.banned ? 'забанен' : 'разбанен'}`, 'success');
+                loadAdminUsers();
+            }
+        }
+
+        function loadAdminStats() {
+            let accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+            let users = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+                if (key.startsWith('user_')) users.push(JSON.parse(localStorage.getItem(key)));
+            }
+            let totalBalance = users.reduce((s, u) => s + u.balance, 0);
+            document.getElementById('admin-content').innerHTML = `
+                <h3>📊 Статистика</h3>
+                <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:15px">
+                    <div style="background:rgba(255,215,0,0.1); padding:15px; border-radius:12px; text-align:center"><div style="font-size:32px; color:#ffd700">${users.length}</div><div>👥 Пользователей</div></div>
+                    <div style="background:rgba(255,215,0,0.1); padding:15px; border-radius:12px; text-align:center"><div style="font-size:32px; color:#ffd700">${totalBalance}₽</div><div>💰 Общий баланс</div></div>
+                    <div style="background:rgba(255,215,0,0.1); padding:15px; border-radius:12px; text-align:center"><div style="font-size:32px; color:#ffd700">${accounts.filter(a => !a.sold).length}</div><div>📱 Доступно</div></div>
+                    <div style="background:rgba(255,215,0,0.1); padding:15px; border-radius:12px; text-align:center"><div style="font-size:32px; color:#ffd700">${accounts.filter(a => a.sold).length}</div><div>✅ Продано</div></div>
+                </div>`;
+        }
+
+        function showAdminSettings() {
+            document.getElementById('admin-settings').style.display = 'block';
+            let card = JSON.parse(localStorage.getItem('card_settings') || '{"number":"1234 5678 9012 3456","holder":"John Doe"}');
+            document.getElementById('admin-card').value = card.number;
+            document.getElementById('admin-holder').value = card.holder;
+        }
+
+        function saveCardSettings() {
+            localStorage.setItem('card_settings', JSON.stringify({
+                number: document.getElementById('admin-card').value,
+                holder: document.getElementById('admin-holder').value
+            }));
+            showNotif('Реквизиты сохранены', 'success');
+        }
+
+        // ============== ДЕМО КОДЫ (имитация мониторинга бота) ==============
+        function initDemoCodes() {
+            let codes = localStorage.getItem('codes');
+            if (!codes) {
+                localStorage.setItem('codes', JSON.stringify([
+                    { phone: '+79123456789', code: '12345', date: new Date().toISOString() },
+                    { phone: '+79129876543', code: '54321', date: new Date().toISOString() }
+                ]));
+            }
+        }
+
+        // ============== ВСПОМОГАТЕЛЬНЫЕ ==============
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById(`${page}-page`).style.display = 'block';
+            if (page === 'balance') showBalanceHistory();
+            if (page === 'accounts') loadAccounts();
+            if (page === 'market') loadMarket();
+            if (page === 'profile') showBalanceHistory();
+        }
+
+        function showNotif(msg, type) {
+            let n = document.createElement('div');
+            n.className = `notification ${type}`;
+            n.innerText = msg;
+            document.body.appendChild(n);
+            setTimeout(() => n.remove(), 3000);
+        }
+
+        initDemoCodes();
+    </script>
+</body>
+</html>
